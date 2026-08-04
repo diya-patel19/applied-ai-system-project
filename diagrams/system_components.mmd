@@ -1,0 +1,140 @@
+graph TD
+    subgraph USER["👤 USER INTERACTION"]
+        Human["Human User"]
+        UI["Streamlit Web Interface"]
+        Rating["Star Rating System"]
+    end
+
+    subgraph INPUT["📥 INPUT LAYER"]
+        GenrePref["Genre Preference"]
+        MoodPref["Mood Preference"]
+        EnergySlider["Energy Target"]
+        TempoSlider["Tempo BPM"]
+        HistoryLoader["Load Saved Profile"]
+    end
+
+    subgraph RAG["🔍 RAG LAYER - Data Retrieval"]
+        CSVLoader["CSV Loader\n(load_songs)"]
+        SongDB["Song Database\n18 Songs × 10 Features"]
+        Features["Song Features\nGenre, Mood, Energy,\nTempo, Danceability,\nAcousticness, etc."]
+    end
+
+    subgraph AGENTS["🤖 AGENTIC WORKFLOW"]
+        Agent1["Scoring Agent\n(score_song)\n0-7 points per song"]
+        Agent2["Filtering Agent\nKeep score ≥ 2.0"]
+        Agent3["Ranking Agent\nSort by score + confidence"]
+        Agent4["Validation Agent\n(validate_recommendations)\nCheck quality & bias"]
+        Agent5["Explanation Agent\n(get_recommendation_explanation)\nGenerate reasons"]
+    end
+
+    subgraph RELIABILITY["🛡️ RELIABILITY & TESTING"]
+        ConfidenceCalc["Confidence Scorer\ncalculate_confidence\n0-100%"]
+        BiasDetector["Bias Detector\ncalculate_genre_bias\n>40% = biased"]
+        QualityMetrics["Quality Metrics\ncalculate_recommendation_quality\nAvg rating / 5.0"]
+        TestSuite["Test Suite\n11 Tests\nAll Passing ✅"]
+    end
+
+    subgraph OUTPUT["📤 OUTPUT LAYER"]
+        Recommendations["🎵 Ranked Recommendations\nwith Confidence Scores"]
+        Dashboard["📊 Analytics Dashboard\nBias Report, Metrics"]
+        Explanations["📝 Explanations\nWhy each song matched"]
+    end
+
+    subgraph PERSISTENCE["💾 DATA PERSISTENCE"]
+        UserHistory["User History\n(user_histories/)\nJSON Storage"]
+        Logging["Audit Log\n(timestamps, actions)\nStructured Logging"]
+    end
+
+    subgraph TESTING["✅ HUMAN VERIFICATION"]
+        TestHuman["Human Tests Code\ntest_recommender.py"]
+        ValidateUI["Human Uses App\nSets preferences\nRates songs"]
+        CheckBias["Human Reviews\nBias Reports"]
+        CheckQuality["Human Checks\nExplanations"]
+    end
+
+    %% Data Flow - Input
+    Human -->|"Sets preferences"| UI
+    UI --> GenrePref
+    UI --> MoodPref
+    UI --> EnergySlider
+    UI --> TempoSlider
+    UI -->|"Load previous"| HistoryLoader
+    HistoryLoader --> UserHistory
+
+    %% Data Flow - RAG
+    CSVLoader -->|"Load"| SongDB
+    SongDB --> Features
+
+    %% Data Flow - Agents
+    GenrePref --> Agent1
+    MoodPref --> Agent1
+    EnergySlider --> Agent1
+    TempoSlider --> Agent1
+    Features --> Agent1
+
+    Agent1 -->|"Pass scored songs"| Agent2
+    Agent2 -->|"Pass filtered songs"| Agent3
+    Agent3 -->|"Pass ranked songs"| Agent4
+
+    %% Data Flow - Reliability
+    Agent1 -->|"Song scores"| ConfidenceCalc
+    ConfidenceCalc -->|"Confidence %"| Agent3
+    Agent4 -->|"Recommendations"| BiasDetector
+    BiasDetector -->|"Bias report"| Dashboard
+    Agent4 -->|"Check quality"| QualityMetrics
+    QualityMetrics -->|"Quality score"| Dashboard
+
+    %% Data Flow - Explanations
+    Agent1 -->|"Scoring details"| Agent5
+    Agent5 -->|"Human-readable reasons"| Explanations
+
+    %% Data Flow - Output
+    Agent3 -->|"Top K recommendations"| Recommendations
+    Recommendations --> Explanations
+    ConfidenceCalc -->|"Add confidence %"| Recommendations
+    Recommendations -->|"Display"| UI
+    Dashboard -->|"Display metrics"| UI
+    Explanations -->|"Display reasoning"| UI
+
+    %% Data Flow - User Feedback
+    Human -->|"Rate songs"| Rating
+    Rating -->|"Store rating"| UserHistory
+    UserHistory -->|"Update metrics"| QualityMetrics
+    UserHistory -->|"Boost confidence"| ConfidenceCalc
+
+    %% Data Flow - Logging & Persistence
+    Agent1 -->|"Log"| Logging
+    Agent2 -->|"Log"| Logging
+    Agent3 -->|"Log"| Logging
+    Agent4 -->|"Log"| Logging
+    ConfidenceCalc -->|"Log"| Logging
+    BiasDetector -->|"Log"| Logging
+
+    %% Testing & Verification
+    TestSuite -->|"Verify all components"| Agent1
+    TestSuite -->|"Verify all components"| ConfidenceCalc
+    TestSuite -->|"Verify all components"| BiasDetector
+    ValidateUI -->|"User interaction test"| Recommendations
+    CheckBias -->|"Verify bias detection"| BiasDetector
+    CheckQuality -->|"Verify explanations"| Explanations
+
+    %% Styling
+    style USER fill:#FFB6C1,stroke:#FF1493,stroke-width:2px,color:#000
+    style INPUT fill:#E6F3FF,stroke:#4169E1,stroke-width:2px,color:#000
+    style RAG fill:#E6FFE6,stroke:#228B22,stroke-width:2px,color:#000
+    style AGENTS fill:#FFF8DC,stroke:#FF8C00,stroke-width:2px,color:#000
+    style RELIABILITY fill:#FFE6E6,stroke:#DC143C,stroke-width:2px,color:#000
+    style OUTPUT fill:#E6E6FA,stroke:#9370DB,stroke-width:2px,color:#000
+    style PERSISTENCE fill:#F0F8FF,stroke:#00008B,stroke-width:2px,color:#000
+    style TESTING fill:#E0FFE0,stroke:#006400,stroke-width:2px,color:#000
+
+    style Human fill:#FF69B4
+    style UI fill:#87CEEB
+    style SongDB fill:#90EE90
+    style Agent1 fill:#FFD700
+    style Agent4 fill:#FFD700
+    style ConfidenceCalc fill:#FF6347
+    style BiasDetector fill:#FF6347
+    style Recommendations fill:#9370DB
+    style Dashboard fill:#9370DB
+    style TestSuite fill:#00FF00

@@ -1,0 +1,74 @@
+graph LR
+    Start["🟢 START:\nUser Opens App"]
+
+    Start --> Step1["STEP 1: INPUT\nUser sets preferences\nGenre, Mood, Energy, Tempo"]
+
+    Step1 --> Step2["STEP 2: RAG RETRIEVAL\nLoad 18 songs from CSV\nValidate song features\nAll data is real, no hallucinations"]
+
+    Step2 --> Step3["STEP 3: SCORING AGENT\nScore each song 0-7 points\nGenre match: +2\nMood match: +1\nEnergy similarity: +1.5\nDanceability: +1.5\nTempo & Acousticness: +0.5"]
+
+    Step3 --> Step4["STEP 4: FILTERING AGENT\nKeep only songs ≥ 2.0\nRemove low-quality matches\nTypically 10-14 songs remain"]
+
+    Step4 --> Step5["STEP 5: CONFIDENCE CALCULATOR\nCalculate confidence 0-100%\nScore component: (score/7)×100\nHistory bonus: +2% per rated song\nMax: 100%"]
+
+    Step5 --> Step6["STEP 6: RANKING AGENT\nSort by:\n1. Highest score\n2. Highest confidence\nSelect top K songs"]
+
+    Step6 --> Step7["STEP 7: VALIDATION AGENT\nCheck own work:\n✓ Average score\n✓ Average confidence\n✓ Genre bias\n✓ Quality issues"]
+
+    Step7 --> BiasCheck{"⚠️ Bias Detected?\n>40% one genre?"}
+
+    BiasCheck -->|Yes| BiasAlert["🚨 Alert User:\nGenre bias detected\nShow distribution"]
+
+    BiasCheck -->|No| BiasOK["✅ No bias\nContinue"]
+
+    BiasAlert --> Step8
+    BiasOK --> Step8["STEP 8: EXPLANATION AGENT\nGenerate human-readable\nexplanations for each song\nShow all scoring components"]
+
+    Step8 --> Step9["STEP 9: OUTPUT\nDisplay recommendations\nShow confidence %\nShow explanations\nShow analytics dashboard"]
+
+    Step9 --> UserSees["👤 USER SEES:\n✅ Top 5 recommendations\n✅ Match scores\n✅ Confidence percentages\n✅ Why each song matched\n✅ Bias warnings\n✅ Quality metrics"]
+
+    UserSees --> Rating["⭐ USER RATES SONGS\n1-5 stars"]
+
+    Rating --> Learn["🧠 SYSTEM LEARNS:\nStore rating\nUpdate quality metrics\nBoost confidence for next time"]
+
+    Learn --> Logging["📝 LOGGING\nEvery action logged\nTimestamps tracked\nAudit trail created"]
+
+    Logging --> End["🟢 END:\nRecommendations & Learning Complete\nUser can rate again for more personalization"]
+
+    %% Testing paths
+    Testing["🧪 TESTING LAYER\n11 Tests Verify:\n✅ Data loading\n✅ Scoring algorithm\n✅ Confidence calculation\n✅ Bias detection\n✅ Quality metrics\n✅ User persistence"]
+
+    Testing -.->|Verifies| Step2
+    Testing -.->|Verifies| Step3
+    Testing -.->|Verifies| Step5
+    Testing -.->|Verifies| Step7
+
+    %% Guardrails
+    Guardrails["🛡️ GUARDRAILS\n✓ CSV file validation\n✓ Input range checking\n✓ Confidence capped at 100%\n✓ Score threshold (2.0)\n✓ Error handling"]
+
+    Guardrails -.->|Protects| Step2
+    Guardrails -.->|Protects| Step3
+    Guardrails -.->|Protects| Step5
+
+    %% Styling
+    style Start fill:#90EE90,stroke:#228B22,stroke-width:3px,color:#000
+    style End fill:#90EE90,stroke:#228B22,stroke-width:3px,color:#000
+    style Step1 fill:#E6F3FF,stroke:#4169E1,stroke-width:2px,color:#000
+    style Step2 fill:#E6FFE6,stroke:#228B22,stroke-width:2px,color:#000
+    style Step3 fill:#FFF8DC,stroke:#FF8C00,stroke-width:2px,color:#000
+    style Step4 fill:#FFF8DC,stroke:#FF8C00,stroke-width:2px,color:#000
+    style Step5 fill:#FFE6E6,stroke:#DC143C,stroke-width:2px,color:#000
+    style Step6 fill:#FFF8DC,stroke:#FF8C00,stroke-width:2px,color:#000
+    style Step7 fill:#FFE6E6,stroke:#DC143C,stroke-width:2px,color:#000
+    style BiasCheck fill:#FFE6E6,stroke:#DC143C,stroke-width:2px,color:#000
+    style BiasAlert fill:#FF6347,stroke:#8B0000,stroke-width:2px,color:#FFF
+    style BiasOK fill:#90EE90,stroke:#228B22,stroke-width:2px,color:#000
+    style Step8 fill:#FFF8DC,stroke:#FF8C00,stroke-width:2px,color:#000
+    style Step9 fill:#E6E6FA,stroke:#9370DB,stroke-width:2px,color:#000
+    style UserSees fill:#E6E6FA,stroke:#9370DB,stroke-width:2px,color:#000
+    style Rating fill:#FFB6C1,stroke:#FF1493,stroke-width:2px,color:#000
+    style Learn fill:#FFB6C1,stroke:#FF1493,stroke-width:2px,color:#000
+    style Logging fill:#F0F8FF,stroke:#00008B,stroke-width:2px,color:#000
+    style Testing fill:#E0FFE0,stroke:#006400,stroke-width:3px,color:#000
+    style Guardrails fill:#FFFFE0,stroke:#DAA520,stroke-width:3px,color:#000
