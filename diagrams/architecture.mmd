@@ -1,0 +1,62 @@
+graph TB
+    User["👤 User"]
+    UI["🎵 Streamlit UI"]
+
+    subgraph InputLayer["Input Layer"]
+        Profile["User Profile\n(Genre, Mood, Energy, Tempo)"]
+        History["User History\n(Saved Preferences)"]
+    end
+
+    subgraph RAGLayer["RAG Layer (Data Retrieval)"]
+        DataLoader["Song Loader\n(CSV → Song Objects)"]
+        SongDB["Song Database\n(18 Songs with Features)"]
+    end
+
+    subgraph AgentLayer["Agentic Workflow"]
+        Scorer["Scoring Agent\n(Match User to Songs)"]
+        Validator["Validation Agent\n(Check Quality & Bias)"]
+        Explainer["Explanation Agent\n(Generate Reasons)"]
+    end
+
+    subgraph ReliabilityLayer["Reliability & Testing"]
+        Confidence["Confidence Calculator\n(0-100%)"]
+        BiasDetector["Bias Detector\n(Genre Distribution)"]
+        Metrics["Quality Metrics\n(Ratings, Accuracy)"]
+        Logger["Logging System\n(Track All Actions)"]
+    end
+
+    subgraph OutputLayer["Output Layer"]
+        Results["Ranked Recommendations\n(with Explanations)"]
+        Dashboard["Analytics Dashboard\n(Metrics & Bias Report)"]
+    end
+
+    User -->|Input Preferences| UI
+    UI --> Profile
+    UI --> History
+    Profile --> Scorer
+    History --> Scorer
+    DataLoader --> SongDB
+    SongDB --> Scorer
+    Scorer --> Confidence
+    Scorer --> Results
+    Scorer --> Validator
+    Validator --> BiasDetector
+    BiasDetector --> Dashboard
+    Scorer --> Explainer
+    Explainer --> Results
+    Confidence --> Results
+    Metrics --> Dashboard
+    Logger -->|Logs All Steps| Validator
+    Logger -->|Logs All Steps| BiasDetector
+    Results --> UI
+    Dashboard --> UI
+    User -->|Rate Songs| UI
+    UI -->|Update History| History
+
+    style User fill:#FFB6C1
+    style UI fill:#87CEEB
+    style InputLayer fill:#E6F3FF
+    style RAGLayer fill:#E6FFE6
+    style AgentLayer fill:#FFF8DC
+    style ReliabilityLayer fill:#FFE6E6
+    style OutputLayer fill:#E6E6FA
