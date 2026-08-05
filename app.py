@@ -27,6 +27,9 @@ if "user_profile" not in st.session_state:
 if "recommendation_history" not in st.session_state:
     st.session_state.recommendation_history = []
 
+if "current_recommendations" not in st.session_state:
+    st.session_state.current_recommendations = []
+
 recommender = st.session_state.recommender
 
 st.sidebar.header("👤 User Profile")
@@ -109,41 +112,43 @@ with col1:
 
     if st.button("🔍 Generate Recommendations", use_container_width=True):
         recommendations = recommender.recommend(user_prefs, st.session_state.user_profile, k=num_recommendations)
+        st.session_state.current_recommendations = recommendations
         st.session_state.recommendation_history.append({
             'timestamp': datetime.now().isoformat(),
             'preferences': user_prefs,
             'recommendations': [r.song['id'] for r in recommendations]
         })
 
-        if recommendations:
-            for idx, rec in enumerate(recommendations, 1):
-                with st.container(border=True):
-                    col_rank, col_info = st.columns([0.5, 3])
+    if st.session_state.current_recommendations:
+        recommendations = st.session_state.current_recommendations
+        for idx, rec in enumerate(recommendations, 1):
+            with st.container(border=True):
+                col_rank, col_info = st.columns([0.5, 3])
 
-                    with col_rank:
-                        st.metric("Rank", idx)
+                with col_rank:
+                    st.metric("Rank", idx)
 
-                    with col_info:
-                        st.subheader(f"{rec.song['title']}")
-                        st.caption(f"By {rec.song['artist']} • {rec.song['genre'].title()}")
+                with col_info:
+                    st.subheader(f"{rec.song['title']}")
+                    st.caption(f"By {rec.song['artist']} • {rec.song['genre'].title()}")
 
-                    col_score, col_conf = st.columns(2)
-                    with col_score:
-                        st.metric("Match Score", f"{rec.score:.2f}/7.0")
-                    with col_conf:
-                        st.metric("Confidence", f"{rec.confidence:.0f}%")
+                col_score, col_conf = st.columns(2)
+                with col_score:
+                    st.metric("Match Score", f"{rec.score:.2f}/7.0")
+                with col_conf:
+                    st.metric("Confidence", f"{rec.confidence:.0f}%")
 
-                    with st.expander("📊 Why this song?"):
-                        explanation = recommender.get_recommendation_explanation(rec)
-                        st.code(explanation, language="text")
+                with st.expander("📊 Why this song?"):
+                    explanation = recommender.get_recommendation_explanation(rec)
+                    st.code(explanation, language="text")
 
-                    rating = st.feedback("stars", key=f"rating_{rec.song['id']}")
-                    if rating:
-                        st.session_state.user_profile.rated_songs[rec.song['id']] = rating
-                        recommender.metrics.add_rating(rec.song['id'], rating, [rec.song['genre']])
-                        st.success(f"Thanks! You rated this {rating} stars.")
-        else:
-            st.warning("No recommendations found. Try adjusting your preferences.")
+                rating = st.feedback("stars", key=f"rating_{rec.song['id']}")
+                if rating is not None:
+                    st.session_state.user_profile.rated_songs[rec.song['id']] = rating
+                    recommender.metrics.add_rating(rec.song['id'], rating, [rec.song['genre']])
+                    st.success(f"Thanks! You rated this {rating} stars.")
+    elif st.session_state.recommendation_history:
+        st.info("Generate recommendations to see results.")
 
 with col2:
     st.header("📈 System Metrics")
@@ -167,8 +172,8 @@ col1, col2 = st.columns(2)
 
 with col1:
     if st.button("🛡️ Validate Recommendations", use_container_width=True):
-        if 'recommendations' in locals() and recommendations:
-            validation = recommender.validate_recommendations(recommendations, user_prefs)
+        if st.session_state.current_recommendations:
+            validation = recommender.validate_recommendations(st.session_state.current_recommendations, user_prefs)
 
             st.subheader("Validation Report")
             st.metric("Average Score", f"{validation['average_score']:.2f}/7.0")
